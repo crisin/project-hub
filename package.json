@@ -1,0 +1,10 @@
+{
+  "name": "project-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lokale Übersicht über Code-Projekte: Metadaten ansehen, projekteigene Befehle per Klick starten.",
+  "scripts": {
+    "start": "node server.js --open",
+    "dev": "node --watch server.js"
+  }
+}
