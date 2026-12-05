@@ -6,7 +6,19 @@ Lokale Übersicht über Code-Projekte. Zeigt Metadaten (Git, letzte Änderung, S
 
 `Project Hub.cmd` doppelklicken oder `npm start`. Läuft auf http://localhost:4777 (nur lokal erreichbar). Anderer Port: Umgebungsvariable `PORT`.
 
-Keine Installation nötig, das Tool hat keine Dependencies.
+Keine Installation nötig, das Tool hat keine Dependencies. Voraussetzung ist nur Node 20 oder neuer. Beim Entwickeln am Hub selbst: `npm run dev` (startet den Server bei Änderungen neu, öffnet keinen Browser).
+
+## Bedienung
+
+- **Projekt hinzufügen:** „+ Ordner", Pfad eintippen oder „Durchsuchen …". Mit der Checkbox wird stattdessen jeder direkte Unterordner ein eigenes Projekt.
+- **Karten** zeigen nur das Wichtigste: Stack, Git-Stand, letzte Änderung und die ersten vier Befehle. Laufende Befehle stehen immer vorn.
+- **Detail-Panel** (Klick auf den Projektnamen, „Doku" oder „+N weitere"), schließen mit Esc:
+  - *Übersicht*: voller Pfad, Branch, letzter Commit, „Aus der Liste entfernen".
+  - *Befehle*: alle Befehle mit vollem Wortlaut und Beschreibung, Starten/Stoppen, ab sieben Befehlen mit Filter.
+  - *Doku*: Markdown-Dateien aus dem Projekt-Root und aus `docs/` (README zuerst), direkt gerendert. Links zwischen diesen Dateien öffnen im Panel.
+  - *Pakete*: Dependencies aus `package.json`, `Cargo.toml` und `requirements.txt`.
+- Die Adresse merkt sich Projekt und Tab (`#/<id>/<tab>`), ein Reload landet wieder an derselben Stelle.
+- **Ausgabe** laufender Befehle erscheint unten, ein Tab pro Befehl.
 
 ## Wie ein Projekt Befehle bereitstellt
 

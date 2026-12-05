@@ -18,6 +18,8 @@ const INDEX_FILE = path.join(__dirname, 'public', 'index.html');
 const MANIFEST = 'devhub.json';
 const IS_WIN = process.platform === 'win32';
 const MAX_LOG = 400_000;
+const MAX_DOC = 400_000;
+const DOC_DIRS = ['docs', 'doc'];
 
 // ---------------------------------------------------------------- Speicher
 
@@ -133,6 +135,23 @@ function parseCargoDeps(text) {
   return deps;
 }
 
+// Markdown-Dateien im Projekt-Root und in docs/ – README zuerst.
+async function listDocs(dir, entries) {
+  const isMd = (n) => /\.(md|markdown)$/i.test(n);
+  const rank = (n) => (/^readme\./i.test(n) ? 0 : /^claude\./i.test(n) ? 1 : 2);
+  const root = entries.filter(isMd).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const nested = [];
+  for (const sub of DOC_DIRS) {
+    const real = entries.find((n) => n.toLowerCase() === sub);
+    if (!real) continue;
+    try {
+      const list = await fsp.readdir(path.join(dir, real), { withFileTypes: true });
+      nested.push(...list.filter((e) => e.isFile() && isMd(e.name)).map((e) => `${real}/${e.name}`).sort());
+    } catch { /* ignorieren */ }
+  }
+  return [...root, ...nested].slice(0, 60);
+}
+
 const SCRIPT_ORDER = ['dev', 'start', 'serve', 'build', 'preview', 'test', 'lint'];
 function collectCommands(pkg, manifest, pm) {
   const cmds = [];
@@ -170,7 +189,7 @@ function collectCommands(pkg, manifest, pm) {
 async function scanProject(dir) {
   const project = {
     id: idOf(dir), path: dir, name: path.basename(dir), description: null, tags: [],
-    stack: [], packageManager: null, dependencies: [], commands: [],
+    stack: [], packageManager: null, dependencies: [], commands: [], docs: [],
     git: null, lastChange: null, hasManifest: false, manifestError: null, missing: false,
   };
   let entries;
@@ -227,8 +246,10 @@ async function scanProject(dir) {
   project.stack = [...stack];
 
   project.commands = collectCommands(pkg, manifest, project.packageManager || 'npm');
-  const [gitResult, change] = await Promise.all([has('.git') ? gitInfo(dir) : null, lastChange(dir)]);
+  const [gitResult, change, docs] = await Promise.all([
+    has('.git') ? gitInfo(dir) : null, lastChange(dir), listDocs(dir, entries)]);
   project.git = gitResult;
+  project.docs = docs;
   project.lastChange = change;
   return project;
 }
@@ -408,6 +429,19 @@ async function handleApi(req, res, url) {
       if (!dir) throw new Error('Projekt nicht gefunden');
       openExternal(dir);
       return send(res, 200, { ok: true });
+    }
+    case 'GET /api/projects/doc': {
+      const dir = findPath(url.searchParams.get('id'));
+      if (!dir) throw new Error('Projekt nicht gefunden');
+      // Nur Dateien aus der selbst ermittelten Liste – kein freier Pfad vom Client.
+      const entries = await fsp.readdir(dir);
+      const file = (await listDocs(dir, entries)).find((f) => f === url.searchParams.get('file'));
+      if (!file) throw new Error('Dokument nicht gefunden');
+      const buf = await fsp.readFile(path.join(dir, file));
+      return send(res, 200, {
+        file, truncated: buf.length > MAX_DOC,
+        text: buf.subarray(0, MAX_DOC).toString('utf8').replace(/^﻿/, ''),
+      });
     }
     case 'GET /api/runs':
       return send(res, 200, { runs: [...runs.values()].map(publicRun) });

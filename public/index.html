@@ -20,7 +20,7 @@
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  body { margin: 0; --detail-w: clamp(420px, 44vw, 760px); background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
 
@@ -61,6 +61,78 @@
     font-size: 12px; display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; }
   .deps .dev { color: var(--muted); }
 
+  body.detail-open { padding-right: var(--detail-w); }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .card-head h2 button { all: unset; cursor: pointer; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .card-head h2 button:hover { color: var(--accent); }
+  .card-head h2 button:focus-visible, .cmd:focus-visible, .dtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cmd { max-width: 100%; min-width: 0; }
+  .cmd > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 20ch; }
+  .cmd::before { flex: none; }
+  .cmd.more { color: var(--muted); font-family: inherit; }
+  .cmd.more::before { content: none; }
+
+  #detail { position: fixed; top: 0; right: 0; bottom: 0; width: var(--detail-w); z-index: 6; display: flex; flex-direction: column;
+    background: var(--panel); border-left: 1px solid var(--line); box-shadow: -8px 0 24px #0002; }
+  #detail[hidden] { display: none; }
+  body.drawer-open #detail { bottom: 42vh; }
+  .d-head { display: flex; align-items: flex-start; gap: 8px; padding: 14px 16px 10px; }
+  .d-head > div { flex: 1; min-width: 0; }
+  .d-head h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+  .d-head .path { margin-top: 2px; }
+  .d-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--line); overflow-x: auto; flex: none; }
+  .dtab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; color: var(--muted); white-space: nowrap; }
+  .dtab:hover { color: var(--text); }
+  .dtab[aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .dtab small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .d-body { flex: 1; overflow: auto; padding: 16px; min-height: 0; }
+  .d-body dl { grid-template-columns: 110px 1fr; gap: 8px 14px; font-size: 13px; margin: 14px 0 0; }
+  .d-body dd { white-space: normal; overflow-wrap: anywhere; }
+  .d-body .desc { margin: 0; color: var(--text); }
+  .d-body .deps { max-height: none; margin: 0; }
+  .d-body .deps code { overflow-wrap: anywhere; }
+  .d-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .d-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+  .d-tools input, .d-tools select { flex: 1; min-width: 0; width: auto; }
+  .muted { color: var(--muted); }
+
+  .cmd-list { display: grid; gap: 8px; }
+  .cmd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start;
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .cmd-row.running { border-color: var(--accent); background: var(--accent-soft); }
+  .cmd-row h3 { margin: 0; font: 600 13px/1.4 var(--mono); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .cmd-row h3 small { font: 400 11.5px/1.4 system-ui, sans-serif; color: var(--muted); }
+  .cmd-row .state { font: 400 11.5px/1.4 system-ui, sans-serif; }
+  .cmd-row .state.running, .cmd-row .state.exited { color: var(--ok); } .cmd-row .state.failed { color: var(--bad); }
+  .cmd-row .btns { display: flex; gap: 6px; }
+  .cmd-row .btn { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+  .cmd-row pre { grid-column: 1 / -1; margin: 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; max-height: 9.5em; overflow: auto;
+    font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  .cmd-row p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
+
+  .md { font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; max-width: 78ch; }
+  .md > :first-child { margin-top: 0; }
+  .md h3, .md h4, .md h5, .md h6 { margin: 1.5em 0 .5em; line-height: 1.3; }
+  .md h3 { font-size: 19px; } .md h4 { font-size: 16px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .md h5 { font-size: 14px; } .md h6 { font-size: 13px; color: var(--muted); }
+  .md p, .md ul, .md ol, .md pre, .md table, .md blockquote { margin: 0 0 .9em; }
+  .md ul, .md ol { padding-left: 1.4em; } .md li { margin: .15em 0; } .md li > ul, .md li > ol { margin-bottom: 0; }
+  .md code { font-family: var(--mono); font-size: 12px; background: var(--chip); border-radius: 4px; padding: 1px 5px; }
+  .md pre { background: var(--log-bg); color: var(--log-text); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+  .md pre code { background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+  .md blockquote { border-left: 3px solid var(--line); padding-left: 12px; color: var(--muted); }
+  .md blockquote > :last-child { margin-bottom: 0; }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 1.4em 0; }
+  .md a, .md .linkish { color: var(--accent); }
+  .md .tbl { overflow-x: auto; margin: 0 0 .9em; } .md table { border-collapse: collapse; font-size: 12.5px; margin: 0; }
+  .md th, .md td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+  .md th { background: var(--bg); }
+
+  @media (max-width: 900px) {
+    body { --detail-w: 100vw; }
+    body.detail-open { padding-right: 0; }
+  }
+
   .cmds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .cmd { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
     padding: 4px 10px; font-family: var(--mono); font-size: 12.5px; }
@@ -78,7 +150,7 @@
     background: var(--log-bg); color: var(--log-text); border-top: 1px solid var(--line); z-index: 6; }
   #drawer[hidden] { display: none; }
   #tabs { display: flex; align-items: stretch; overflow-x: auto; background: #00000040; flex: none; }
-  .tab { display: flex; align-items: center; gap: 7px; padding: 7px 8px 7px 12px; border: 0; border-right: 1px solid #ffffff14;
+  .tab { display: flex; align-items: center; gap: 7px; flex: none; padding: 7px 8px 7px 12px; border: 0; border-right: 1px solid #ffffff14;
     background: none; color: #9aa0ab; white-space: nowrap; font-size: 12.5px; }
   .tab.active { background: var(--log-bg); color: #fff; }
   .tab .x { border: 0; background: none; color: inherit; padding: 0 4px; border-radius: 4px; opacity: .6; }
@@ -90,7 +162,8 @@
   #drawer-bar a { color: #5eead4; }
   #drawer-bar .btn { background: #ffffff10; border-color: #ffffff20; color: #e6e8ec; padding: 3px 10px; }
   #log { flex: 1; margin: 0; padding: 10px 14px; overflow: auto; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
-  #reopen { position: fixed; right: 16px; bottom: 16px; z-index: 6; }
+  #drawer { z-index: 7; }
+  #reopen { position: fixed; right: 16px; bottom: 16px; z-index: 8; box-shadow: 0 2px 10px #0003; }
 
   dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); padding: 20px; width: min(520px, 92vw); }
   dialog::backdrop { background: #0008; }
@@ -117,6 +190,8 @@
 </header>
 
 <main id="grid"><div class="empty">Lade …</div></main>
+
+<aside id="detail" hidden aria-label="Projektdetails"></aside>
 
 <section id="drawer" hidden aria-label="Befehlsausgabe">
   <div id="tabs"></div>
@@ -179,7 +254,8 @@ function ago(iso) {
   return 'gerade eben';
 }
 
-const state = { projects: [], runs: [], manifest: 'devhub.json', activeRun: null, drawerOpen: false, openDeps: new Set(), runsKey: '' };
+const state = { projects: [], runs: [], manifest: 'devhub.json', activeRun: null, drawerOpen: false, runsKey: '',
+  detail: null, tab: 'info', cmdFilter: '', doc: null, docCache: new Map() };
 
 // ---------------------------------------------------------------- Projekte
 
@@ -187,7 +263,10 @@ async function loadProjects() {
   const data = await api('/api/projects');
   state.projects = data.projects;
   state.manifest = data.manifest;
+  state.loaded = true;
+  state.docCache.clear();
   renderGrid();
+  renderDetail();
 }
 
 function runFor(projectId, commandId) {
@@ -203,6 +282,7 @@ function renderGrid() {
 
   $('#count').textContent = state.projects.length ? `${list.length} / ${state.projects.length}` : '';
   const grid = $('#grid');
+  if (!state.loaded) return;
   if (!state.projects.length) {
     grid.replaceChildren(h('div', { class: 'empty' }, 'Noch keine Projekte. Über „+ Ordner" einen Projektordner hinzufügen.'));
     return;
@@ -210,11 +290,8 @@ function renderGrid() {
   grid.replaceChildren(...(list.length ? list.map(card) : [h('div', { class: 'empty' }, 'Kein Projekt passt zum Filter.')]));
 }
 
+const CARD_CMDS = 4;
 function card(p) {
-  const prod = p.dependencies.filter((d) => !d.dev).length;
-  const dev = p.dependencies.length - prod;
-  const depsOpen = state.openDeps.has(p.id);
-
   const rows = [];
   if (p.git) {
     const c = p.git.commit;
@@ -227,46 +304,302 @@ function card(p) {
     rows.push(h('dt', {}, 'Geändert'), h('dd', { title: `${p.lastChange.file}\n${new Date(p.lastChange.time).toLocaleString('de')}` },
       ago(p.lastChange.time), ' · ', h('code', {}, p.lastChange.file)));
   }
-  if (p.dependencies.length) {
-    rows.push(h('dt', {}, 'Pakete'), h('dd', {},
-      h('button', { class: 'linkish', 'aria-expanded': String(depsOpen), onclick: () => {
-        depsOpen ? state.openDeps.delete(p.id) : state.openDeps.add(p.id); renderGrid();
-      } }, `${prod}${dev ? ` + ${dev} dev` : ''}`),
-      p.packageManager ? ` · ${p.packageManager}` : null));
-  }
 
   let footer;
   if (p.missing) footer = h('div', { class: 'hint err' }, 'Ordner nicht gefunden.');
   else if (p.manifestError) footer = h('div', { class: 'hint err' }, `${state.manifest} ist fehlerhaft: ${p.manifestError}`);
   if (p.commands.length) {
-    footer = [footer, h('div', { class: 'cmds' }, p.commands.map((c) => {
+    // Laufende Befehle immer zeigen, danach die ersten nach Reihenfolge – der Rest steht im Detail-Panel.
+    const active = p.commands.filter((c) => runFor(p.id, c.id)?.status === 'running');
+    const shown = [...active, ...p.commands.filter((c) => !active.includes(c))].slice(0, Math.max(CARD_CMDS, active.length));
+    const rest = p.commands.length - shown.length;
+    footer = [footer, h('div', { class: 'cmds' }, shown.map((c) => {
       const run = runFor(p.id, c.id);
       return h('button', {
         class: `cmd ${run ? run.status : ''}`,
-        title: `${c.run}${c.detail ? `\n${c.detail}` : ''}\n(${c.source})`,
+        title: `${c.label}\n${c.run}`,
         onclick: guard(() => clickCommand(p, c)),
-      }, c.label);
-    }))];
+      }, h('span', {}, c.label));
+    }), rest > 0 ? h('button', { class: 'cmd more', title: 'Alle Befehle anzeigen', onclick: () => openDetail(p.id, 'cmds') },
+      `+${rest} weitere`) : null)];
   } else if (!footer) {
-    footer = h('div', { class: 'hint' }, `Keine Befehle definiert – das Projekt kann sie in package.json-Scripts oder einer ${state.manifest} bereitstellen.`);
+    footer = h('div', { class: 'hint' }, 'Keine Befehle definiert.');
   }
 
-  return h('article', { class: `card${p.missing ? ' missing' : ''}` },
+  return h('article', { class: `card${p.missing ? ' missing' : ''}${state.detail === p.id ? ' selected' : ''}` },
     h('div', { class: 'card-head' },
-      h('h2', { title: p.name }, p.name),
-      h('button', { class: 'btn ghost', title: 'Ordner im Explorer öffnen', onclick: guard(() => api('/api/open', { id: p.id })) }, 'Öffnen'),
-      h('button', { class: 'btn ghost', title: 'Aus der Liste entfernen (Ordner bleibt unberührt)', onclick: guard(async () => {
-        await api('/api/projects/remove', { id: p.id }); await loadProjects();
-      }) }, '✕')),
+      h('h2', {}, h('button', { title: `${p.name} – Details anzeigen`, onclick: () => openDetail(p.id) }, p.name)),
+      p.docs.length ? h('button', { class: 'btn ghost', title: `${p.docs[0]} lesen`, onclick: () => openDetail(p.id, 'docs') }, 'Doku') : null,
+      h('button', { class: 'btn ghost', title: 'Ordner im Explorer öffnen', onclick: guard(() => api('/api/open', { id: p.id })) }, 'Öffnen')),
     h('div', { class: 'path', title: p.path }, h('bdi', {}, p.path)),
     p.description ? h('p', { class: 'desc' }, p.description) : null,
     p.stack.length || p.tags.length ? h('div', { class: 'chips' },
       p.stack.map((s) => h('span', { class: 'chip' }, s)),
       p.tags.map((t) => h('span', { class: 'chip tag' }, t))) : null,
     rows.length ? h('dl', {}, rows) : null,
-    depsOpen ? h('div', { class: 'deps' }, p.dependencies.map((d) => [
-      h('code', { class: d.dev ? 'dev' : '' }, d.name), h('code', { class: 'dev' }, d.version)])) : null,
     footer);
+}
+
+// ---------------------------------------------------------------- Detail-Panel
+
+const TABS = [['info', 'Übersicht'], ['cmds', 'Befehle'], ['docs', 'Doku'], ['deps', 'Pakete']];
+
+function openDetail(id, tab) {
+  const same = state.detail === id;
+  if (!same) { state.cmdFilter = ''; state.doc = null; }
+  state.detail = id;
+  state.tab = tab || (same ? state.tab : 'info');
+  syncHash();
+  renderGrid();
+  renderDetail();
+}
+function closeDetail() {
+  state.detail = null;
+  syncHash();
+  renderGrid();
+  renderDetail();
+}
+function syncHash() {
+  const want = state.detail ? `#/${state.detail}/${state.tab}` : '';
+  if (location.hash !== want) history.replaceState(null, '', want || location.pathname);
+}
+function applyHash() {
+  const m = location.hash.match(/^#\/([0-9a-f]+)\/(\w+)$/);
+  if (m && TABS.some(([t]) => t === m[2])) { state.detail = m[1]; state.tab = m[2]; }
+}
+
+function renderDetail() {
+  const el = $('#detail');
+  const p = state.projects.find((x) => x.id === state.detail);
+  el.hidden = !p;
+  document.body.classList.toggle('detail-open', !!p);
+  if (!p) return el.replaceChildren();
+
+  const counts = { cmds: p.commands.length, docs: p.docs.length, deps: p.dependencies.length };
+  const body = h('div', { class: 'd-body', id: 'd-body', role: 'tabpanel' });
+  el.replaceChildren(
+    h('div', { class: 'd-head' },
+      h('div', {}, h('h2', {}, p.name), h('div', { class: 'path', title: p.path }, h('bdi', {}, p.path))),
+      h('button', { class: 'btn ghost', title: 'Ordner im Explorer öffnen', onclick: guard(() => api('/api/open', { id: p.id })) }, 'Öffnen'),
+      h('button', { class: 'btn ghost', title: 'Schließen (Esc)', 'aria-label': 'Details schließen', onclick: closeDetail }, '✕')),
+    h('div', { class: 'd-tabs', role: 'tablist' }, TABS.map(([id, label]) =>
+      h('button', { class: 'dtab', role: 'tab', 'aria-selected': String(state.tab === id), onclick: () => openDetail(p.id, id) },
+        label, counts[id] != null ? h('small', {}, String(counts[id])) : null))),
+    body);
+  ({ info: tabInfo, cmds: tabCmds, docs: tabDocs, deps: tabDeps })[state.tab](p, body);
+}
+
+function tabInfo(p, body) {
+  const rows = [h('dt', {}, 'Pfad'), h('dd', {}, h('code', {}, p.path))];
+  if (p.git) {
+    const c = p.git.commit;
+    rows.push(h('dt', {}, 'Branch'), h('dd', {}, h('code', {}, p.git.branch),
+      p.git.dirty ? h('span', { class: 'dirty' }, ` · ${p.git.dirty} uncommitted`) : ' · sauber'));
+    rows.push(h('dt', {}, 'Letzter Commit'), h('dd', {}, c ? [h('code', {}, c.hash), ` ${c.subject}`, h('div', { class: 'muted' },
+      `${ago(c.date)} · ${new Date(c.date).toLocaleString('de')}`)] : 'noch kein Commit'));
+  } else if (!p.missing) rows.push(h('dt', {}, 'Git'), h('dd', { class: 'muted' }, 'kein Repository'));
+  if (p.lastChange) rows.push(h('dt', {}, 'Geändert'), h('dd', {}, h('code', {}, p.lastChange.file),
+    h('div', { class: 'muted' }, `${ago(p.lastChange.time)} · ${new Date(p.lastChange.time).toLocaleString('de')}`)));
+  if (p.packageManager) rows.push(h('dt', {}, 'Paketmanager'), h('dd', {}, p.packageManager));
+  rows.push(h('dt', {}, 'Befehle'), h('dd', {}, p.commands.length
+    ? h('button', { class: 'linkish', onclick: () => openDetail(p.id, 'cmds') }, `${p.commands.length} anzeigen`)
+    : h('span', { class: 'muted' }, `keine – per package.json-Scripts oder ${state.manifest} bereitstellen`)));
+  rows.push(h('dt', {}, 'Doku'), h('dd', {}, p.docs.length
+    ? h('button', { class: 'linkish', onclick: () => openDetail(p.id, 'docs') }, p.docs.length === 1 ? p.docs[0] : `${p.docs[0]} + ${p.docs.length - 1} weitere`)
+    : h('span', { class: 'muted' }, 'keine Markdown-Datei gefunden')));
+
+  body.append(
+    p.missing ? h('p', { class: 'err' }, 'Ordner nicht gefunden.') : null,
+    p.manifestError ? h('p', { class: 'err' }, `${state.manifest} ist fehlerhaft: ${p.manifestError}`) : null,
+    p.description ? h('p', { class: 'desc' }, p.description) : null,
+    p.stack.length || p.tags.length ? h('div', { class: 'chips' },
+      p.stack.map((s) => h('span', { class: 'chip' }, s)),
+      p.tags.map((t) => h('span', { class: 'chip tag' }, t))) : null,
+    h('dl', {}, rows),
+    h('div', { class: 'd-actions' },
+      h('button', { class: 'btn', title: 'Ordner bleibt unberührt', onclick: guard(async () => {
+        await api('/api/projects/remove', { id: p.id }); state.detail = null; syncHash(); await loadProjects();
+      }) }, 'Aus der Liste entfernen')));
+}
+
+function tabCmds(p, body) {
+  if (!p.commands.length) {
+    return body.append(h('p', { class: 'muted' },
+      `Keine Befehle definiert – das Projekt kann sie in package.json-Scripts oder einer ${state.manifest} bereitstellen.`));
+  }
+  const list = h('div', { class: 'cmd-list', id: 'cmd-list' });
+  if (p.commands.length > 6) {
+    body.append(h('div', { class: 'd-tools' }, h('input', { type: 'search', placeholder: 'Befehle filtern …', 'aria-label': 'Befehle filtern',
+      value: state.cmdFilter, oninput: (e) => { state.cmdFilter = e.target.value; fillCmdList(p, list); } })));
+  }
+  body.append(list);
+  fillCmdList(p, list);
+}
+
+function fillCmdList(p, list) {
+  const q = state.cmdFilter.trim().toLowerCase();
+  const cmds = p.commands.filter((c) => !q || [c.label, c.run, c.detail || ''].join(' ').toLowerCase().includes(q));
+  const stateText = { running: 'läuft', exited: 'fertig', failed: 'Fehler', stopped: 'gestoppt' };
+  list.replaceChildren(...(cmds.length ? cmds.map((c) => {
+    const run = runFor(p.id, c.id);
+    const running = run?.status === 'running';
+    const isScript = c.source === 'package.json';
+    return h('div', { class: `cmd-row${running ? ' running' : ''}` },
+      h('h3', {}, c.label, h('small', {}, c.source), run ? h('span', { class: `state ${run.status}` }, stateText[run.status]) : null),
+      h('div', { class: 'btns' },
+        run ? h('button', { class: 'btn', onclick: () => selectRun(run.id) }, 'Ausgabe') : null,
+        running
+          ? h('button', { class: 'btn', onclick: guard(() => api('/api/runs/stop', { runId: run.id })) }, 'Stoppen')
+          : h('button', { class: 'btn primary', onclick: guard(() => clickCommand(p, c)) }, run ? 'Neu starten' : 'Starten')),
+      // Bei Scripts ist der eigentliche Inhalt interessanter als "npm run x".
+      h('pre', { title: isScript ? c.run : null }, isScript && c.detail ? c.detail : c.run),
+      !isScript && c.detail ? h('p', {}, c.detail) : null,
+      c.cwd ? h('p', {}, 'in ', h('code', {}, c.cwd)) : null);
+  }) : [h('p', { class: 'muted' }, 'Kein Befehl passt zum Filter.')]));
+}
+
+function tabDeps(p, body) {
+  if (!p.dependencies.length) return body.append(h('p', { class: 'muted' }, 'Keine Pakete erkannt.'));
+  const prod = p.dependencies.filter((d) => !d.dev).length;
+  body.append(
+    h('p', { class: 'muted' }, `${prod} Laufzeit, ${p.dependencies.length - prod} Entwicklung${p.packageManager ? ` · ${p.packageManager}` : ''}`),
+    h('div', { class: 'deps' }, p.dependencies.map((d) => [
+      h('code', { class: d.dev ? 'dev' : '' }, d.name), h('code', { class: 'dev' }, d.version)])));
+}
+
+function tabDocs(p, body) {
+  if (!p.docs.length) return body.append(h('p', { class: 'muted' }, 'Keine Markdown-Datei im Projekt-Root oder in docs/ gefunden.'));
+  const file = p.docs.includes(state.doc) ? state.doc : p.docs[0];
+  state.doc = file;
+  const view = h('div', { class: 'md' }, h('p', { class: 'muted' }, 'Lade …'));
+  if (p.docs.length > 1) {
+    body.append(h('div', { class: 'd-tools' }, h('select', { 'aria-label': 'Dokument', onchange: (e) => { state.doc = e.target.value; renderDetail(); } },
+      p.docs.map((f) => h('option', { value: f, selected: f === file }, f)))));
+  }
+  body.append(view);
+  const key = `${p.id}/${file}`;
+  const show = (doc) => {
+    if (state.detail !== p.id || state.doc !== file || state.tab !== 'docs') return;
+    view.replaceChildren(renderMarkdown(doc.text, { docs: p.docs, base: file, open: (f) => { state.doc = f; renderDetail(); } }),
+      doc.truncated ? h('p', { class: 'muted' }, '… Datei gekürzt.') : '');
+  };
+  if (state.docCache.has(key)) return show(state.docCache.get(key));
+  api(`/api/projects/doc?id=${p.id}&file=${encodeURIComponent(file)}`)
+    .then((doc) => { state.docCache.set(key, doc); show(doc); })
+    .catch((e) => view.replaceChildren(h('p', { class: 'err' }, e.message)));
+}
+
+// ---------------------------------------------------------------- Markdown (klein, baut nur DOM-Knoten – kein innerHTML)
+
+function renderMarkdown(text, ctx) {
+  const lines = text.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n');
+  return mdBlocks(lines, ctx);
+}
+
+const MD_INLINE = /(`+)(.+?)\1|!\[([^\]]*)\]\(([^)\s]+)[^)]*\)|\[((?:[^\[\]]|\[[^\]]*\])+)\]\(([^)\s]+)[^)]*\)|\*\*(.+?)\*\*|__(.+?)__|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)|(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?!\w)|~~(.+?)~~|<?(https?:\/\/[^\s<>]*[^\s<>.,;:!?)])>?/g;
+
+function mdLink(label, href, ctx) {
+  if (/^https?:\/\//i.test(href)) return h('a', { href, target: '_blank', rel: 'noreferrer' }, label);
+  // Relative Links auf andere Doku-Dateien des Projekts im Panel öffnen.
+  const dir = ctx.base.includes('/') ? ctx.base.slice(0, ctx.base.lastIndexOf('/') + 1) : '';
+  let rel = href.split('#')[0];
+  try { rel = decodeURIComponent(rel); } catch { /* so lassen */ }
+  const parts = [];
+  for (const seg of (dir + rel).split('/')) {
+    if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg);
+  }
+  const target = ctx.docs.find((f) => f.toLowerCase() === parts.join('/').toLowerCase());
+  if (target) return h('button', { class: 'linkish', onclick: () => ctx.open(target) }, label);
+  return h('span', { title: href }, label);
+}
+
+function mdInline(src, ctx) {
+  const out = [];
+  let last = 0;
+  src = src.replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-zA-Z][^>]*>/g, (t) => (/^<https?:/i.test(t) ? t : ''));
+  for (const m of src.matchAll(MD_INLINE)) {
+    if (m.index > last) out.push(src.slice(last, m.index));
+    last = m.index + m[0].length;
+    if (m[1]) out.push(h('code', {}, m[2].trim()));
+    else if (m[4]) out.push(mdLink(`[Bild: ${m[3] || m[4].split('/').pop()}]`, m[4], ctx));
+    else if (m[6]) out.push(mdLink(mdInline(m[5], ctx), m[6], ctx));
+    else if (m[7] || m[8]) out.push(h('strong', {}, mdInline(m[7] || m[8], ctx)));
+    else if (m[9] || m[10]) out.push(h('em', {}, mdInline(m[9] || m[10], ctx)));
+    else if (m[11]) out.push(h('s', {}, mdInline(m[11], ctx)));
+    else if (m[12]) out.push(h('a', { href: m[12], target: '_blank', rel: 'noreferrer' }, m[12]));
+  }
+  if (last < src.length) out.push(src.slice(last));
+  return out;
+}
+
+function mdBlocks(lines, ctx) {
+  const out = document.createDocumentFragment();
+  const RE = {
+    fence: /^\s*(```+|~~~+)/, heading: /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/, hr: /^\s{0,3}([-*_])(\s*\1){2,}\s*$/,
+    quote: /^\s{0,3}>\s?/, item: /^(\s*)([-*+]|\d+[.)])\s+(.*)$/, tableSep: /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/,
+  };
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) { i++; continue; }
+    if ((m = line.match(RE.fence))) {
+      const buf = [];
+      for (i++; i < lines.length && !lines[i].trimStart().startsWith(m[1]); i++) buf.push(lines[i]);
+      i++;
+      out.append(h('pre', {}, h('code', {}, buf.join('\n'))));
+    } else if ((m = line.match(RE.heading))) {
+      out.append(h(`h${Math.min(6, m[1].length + 2)}`, {}, mdInline(m[2], ctx)));
+      i++;
+    } else if (RE.hr.test(line)) {
+      out.append(h('hr'));
+      i++;
+    } else if (RE.quote.test(line)) {
+      const buf = [];
+      for (; i < lines.length && RE.quote.test(lines[i]); i++) buf.push(lines[i].replace(RE.quote, ''));
+      out.append(h('blockquote', {}, mdBlocks(buf, ctx)));
+    } else if (line.includes('|') && i + 1 < lines.length && RE.tableSep.test(lines[i + 1])) {
+      const head = cells(line);
+      const rows = [];
+      for (i += 2; i < lines.length && lines[i].includes('|') && lines[i].trim(); i++) rows.push(cells(lines[i]));
+      out.append(h('div', { class: 'tbl' }, h('table', {},
+        h('thead', {}, h('tr', {}, head.map((c) => h('th', {}, mdInline(c, ctx))))),
+        h('tbody', {}, rows.map((r) => h('tr', {}, head.map((_, k) => h('td', {}, mdInline(r[k] || '', ctx)))))))));
+    } else if (RE.item.test(line)) {
+      // Liste: Einrückung bestimmt die Verschachtelung.
+      const stack = [];
+      let li = null;
+      for (; i < lines.length; i++) {
+        const cur = lines[i];
+        const it = RE.fence.test(cur) || RE.hr.test(cur) ? null : cur.match(RE.item);
+        if (it) {
+          const indent = it[1].replace(/\t/g, '    ').length;
+          while (stack.length > 1 && indent < stack.at(-1).indent) stack.pop();
+          if (!stack.length || indent > stack.at(-1).indent + 1) {
+            const ordered = /\d/.test(it[2]);
+            const el = h(ordered ? 'ol' : 'ul', ordered ? { start: String(parseInt(it[2], 10)) } : {});
+            (li && stack.length ? li : out).append(el);
+            stack.push({ indent, el });
+          }
+          const task = it[3].match(/^\[([ xX])\]\s+(.*)$/);
+          li = h('li', {}, task ? (task[1] === ' ' ? '☐ ' : '☑ ') : null, mdInline(task ? task[2] : it[3], ctx));
+          stack.at(-1).el.append(li);
+        } else if (cur.trim() && /^\s+/.test(cur) && !RE.fence.test(cur)) {
+          li.append(' ', ...mdInline(cur.trim(), ctx));
+        } else if (!cur.trim() && i + 1 < lines.length && RE.item.test(lines[i + 1])) {
+          continue;
+        } else break;
+      }
+    } else {
+      const buf = [];
+      for (; i < lines.length && lines[i].trim() && !RE.fence.test(lines[i]) && !RE.heading.test(lines[i]) && !RE.hr.test(lines[i])
+        && !RE.quote.test(lines[i]) && !(buf.length && RE.item.test(lines[i])); i++) buf.push(lines[i].trim());
+      const kids = mdInline(buf.join(' '), ctx);
+      if (kids.some((k) => typeof k !== 'string' || k.trim())) out.append(h('p', {}, kids));
+    }
+  }
+  return out;
 }
 
 async function clickCommand(p, c) {
@@ -289,6 +622,9 @@ async function loadRuns() {
   if (state.activeRun && !runs.some((r) => r.id === state.activeRun)) selectRun(runs.at(-1)?.id || null);
   renderGrid();
   renderDrawer();
+  const list = $('#cmd-list');
+  const p = state.projects.find((x) => x.id === state.detail);
+  if (list && p) fillCmdList(p, list);
 }
 
 let source = null;
@@ -365,6 +701,12 @@ $('#add-form').addEventListener('submit', guard(async () => {
   await loadProjects();
 }));
 
+window.addEventListener('hashchange', () => { applyHash(); renderGrid(); renderDetail(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.detail && !document.querySelector('dialog[open]')) closeDetail();
+});
+
+applyHash();
 guard(async () => { await loadRuns(); await loadProjects(); })();
 setInterval(() => loadRuns().catch(() => {}), 2500);
 </script>
