@@ -501,6 +501,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return fs.createReadStream(INDEX_FILE).pipe(res);
     }
+    if (req.method === 'GET' && url.pathname === '/favicon.ico') {
+      res.writeHead(200, { 'Content-Type': 'image/x-icon', 'Cache-Control': 'public, max-age=86400' });
+      return fs.createReadStream(path.join(__dirname, 'public', 'favicon.ico')).pipe(res);
+    }
     send(res, 404, { error: 'Nicht gefunden' });
   } catch (e) {
     if (!res.headersSent) send(res, 400, { error: e.message });
